@@ -30,6 +30,7 @@ func _ready():
     _build_car()
     _build_ui()
     _build_vehicle_selection()
+add_child(preload("res://farming_system.gd").new())
 
 func _build_world():
     var env := WorldEnvironment.new()
