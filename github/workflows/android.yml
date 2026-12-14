@@ -108,6 +108,35 @@ jobs:
           permissions/internet=true
           EOF
 
+      - name: Enable ETC2 ASTC Texture Compression
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("project.godot")
+          lines = p.read_text().splitlines()
+          key = "textures/vram_compression/import_etc2_astc"
+
+          found = False
+          for i, line in enumerate(lines):
+              if line.strip().startswith(key + "="):
+                  lines[i] = key + "=true"
+                  found = True
+                  break
+
+          if not found:
+              for i, line in enumerate(lines):
+                  if line.strip() == "[rendering]":
+                      lines.insert(i + 1, key + "=true")
+                      found = True
+                      break
+
+          if not found:
+              lines.extend(["", "[rendering]", key + "=true"])
+
+          p.write_text("\n".join(lines) + "\n")
+          PY
+
       - name: Import Project
         run: |
           godot --headless --editor --path . --quit
